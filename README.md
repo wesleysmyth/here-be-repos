@@ -57,15 +57,16 @@ The chart is drawn again every night, in your own repository. The two pictures l
 | Wreck | Archived, or no push for two years and fewer than ten stars |
 | Landscape | The main language, see below |
 | Order | Your first repository is at the top left. From there it goes back and forth, row by row, to the newest |
-| "here be issues" | There are open ones, somewhere |
+| "here be issues" | There are open ones, somewhere. GitHub counts pull requests, too |
 
 ![Eight islands, one for each landscape: woods for JavaScript and TypeScript, desert for Python, rock for C and C++, volcanoes for Rust, pines for Java and C#, high mountains for Swift, cactus for Ruby and PHP, and grass for Go and everything else](docs/landscapes.svg)
 
 ## Good to know
 
-- Only public repositories of your own are on the chart. Forks are left out, and so is the repository of the profile page.
-- There is room for 18 islands and 5 wrecks. If you have more, stars, size and recent work decide. The title counts all of them, up to 1,000 repositories.
-- Organisations work as well.
+- Only public repositories of your own are on the chart. Forks are left out, and so are the repositories that only serve your account: `YOU/YOU`, `.github`, and the one the Action runs in.
+- There is room for 18 islands and 5 wrecks. If you have more, stars, size and recent work decide. The title counts all of them. With more than 1,000 repositories it counts the 1,000 you pushed to last, and says so with a plus.
+- Organisations work as well. GitHub shows their profile from the file `profile/README.md` in the repository `.github`, so the workflow goes there, and in the two addresses of the pictures the second `YOU` is `.github`. The page above fills that in, too.
+- GitHub switches scheduled workflows off when nothing has happened in a public repository for 60 days. If your chart stands still, switch it on again on the *Actions* tab.
 - The ship rocks a little and the monsters breathe. They lie still for people whose system asks for less motion.
 - `v1` moves along with new versions. If you would rather decide yourself, name a commit instead of it.
 - Inputs of the Action: `user` (without it, the owner of the repository) and `branch` (without it, `map`).

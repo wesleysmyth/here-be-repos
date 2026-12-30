@@ -6,18 +6,23 @@ const answer = (status, body, headers = {}) => ({ status, ok: status < 300, head
 const asked = (...answers) => { const calls = []; return { calls, get: async (url, options) => { calls.push({ url, ...options }); return answers[Math.min(calls.length, answers.length) - 1]; } }; };
 
 test("a name that can't exist is not even asked for", async () => { // whatever is typed ends up in an address
-  for (const name of ["", "a b", "../orgs", "-ann", "ann-", "a--b", "x".repeat(40), "ann?x=1", "ann/boat"]) {
+  for (const name of ["", "a b", "../orgs", "x".repeat(40), "ann?x=1", "ann/boat", "ann#", "ann%2f"]) {
     const { calls, get } = asked(answer(200, []));
     await assert.rejects(reposOf(name, { get }), Trouble, name);
     assert.equal(calls.length, 0, name);
   }
 });
 
-test("a full page is followed by the next, up to the limit", async () => {
+test("names from GitHub's early days still count", async () => { // nobody could take "a-" or "a--b" today, but these accounts exist
+  for (const name of ["a-", "a--b", "-a", "A_b"]) assert.equal((await reposOf(name, asked(answer(200, [{ full_name: name + "/boat" }])))).length, 1, name);
+});
+
+test("a full page is followed by the next, up to the limit, and the list says if it was cut", async () => {
   const page = (from, n) => answer(200, Array.from({ length: n }, (_, i) => ({ full_name: "ann/" + (from + i) }))), two = asked(page(0, 100), page(100, 1)), many = asked(page(0, 100), page(100, 100), page(200, 100), page(300, 100));
-  assert.equal((await reposOf("ann", two)).length, 101);
+  const whole = await reposOf("ann", two), cut = await reposOf("ann", { ...many, pages: 3 });
+  assert.equal(whole.length, 101); assert.equal(whole.more, false);
   assert.match(two.calls[1].url, /page=2$/);
-  assert.equal((await reposOf("ann", { ...many, pages: 3 })).length, 300);
+  assert.equal(cut.length, 300); assert.equal(cut.more, true);
 });
 
 test("a repository that comes twice is one island", async () => { // somebody pushed between two pages

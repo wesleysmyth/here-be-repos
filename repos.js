@@ -13,11 +13,11 @@ const KIND = new Map(Object.entries(LANDSCAPES).flatMap(([kind, languages]) => l
 export const kindOf = (language) => KIND.get(language) || "grass";
 // The more stars, the larger the town: a tent, a hamlet, a town, a town with a wall, a citadel.
 export const townOf = (stars) => (stars > 0 ? Math.min(5, String(stars).length) : 0);
-const count = (n, one) => n.toLocaleString("en-US") + " " + one + (n === 1 ? "" : "s");
 
-// `most` islands and `sunken` wrecks find room. now: a time in milliseconds.
-export function chartOf(login, list, { now = Date.now(), most = 18, sunken = 5 } = {}) {
-  const own = list.filter((r) => !r.fork && !r.private && r.name.toLowerCase() !== login.toLowerCase()).map((r) => {
+// `most` islands and `sunken` wrecks find room. now: a time in milliseconds. home: the repository that shows the chart, if it is none of the usual ones.
+export function chartOf(login, list, { now = Date.now(), most = 18, sunken = 5, home = "" } = {}) {
+  const serving = [`${login}/${login}`, `${login}/.github`, home].map((name) => name.toLowerCase());
+  const own = list.filter((r) => !r.fork && !r.private && !serving.includes(`${login}/${r.name}`.toLowerCase())).map((r) => {
     const pushed = Date.parse(r.pushed_at || r.created_at), stars = r.stargazers_count || 0, town = townOf(stars);
     return { key: r.full_name || login + "/" + r.name, name: r.name, land: Math.max(1, r.size || 0) ** 0.35, kind: kindOf(r.language), town, stars, pushed, made: Date.parse(r.created_at),
       issues: r.open_issues_count || 0, away: Math.max(0, now - pushed) / YEAR, archived: !!r.archived };
@@ -30,6 +30,7 @@ export function chartOf(login, list, { now = Date.now(), most = 18, sunken = 5 }
   const shown = [here, ...own.filter((r) => r !== here && !wrecks.has(r)).sort(best)].filter(Boolean).slice(0, most), sunk = [...wrecks].sort(best).slice(0, sunken);
   const isles = [...shown, ...sunk].sort((a, b) => a.made - b.made || (a.name < b.name ? -1 : 1)).map((r) => ({ ...r, wreck: wrecks.has(r), current: r === here }));
   const route = isles.filter((r) => !r.wreck).sort(newest).slice(0, 5).reverse(), stars = own.reduce((sum, r) => sum + r.stars, 0), islands = own.length - wrecks.size;
+  const count = (n, one) => n.toLocaleString("en-US") + (list.more ? "+ " : " ") + one + (n === 1 && !list.more ? "" : "s");
   const below = [islands && count(islands, "island"), wrecks.size && count(wrecks.size, "wreck"), stars && count(stars, "star")].filter(Boolean).join(" · ");
   return { seed: login, above: "The known waters of", title: login, below, warning: own.some((r) => r.issues) ? "here be issues" : "here be dragons", isles, route };
 }

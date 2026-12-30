@@ -22,7 +22,7 @@
   <p>Your GitHub repositories as an old sea chart. Stars build towns, and the projects you left behind are shipwrecks.</p>
   <form id="ask" action="./" method="get">
     <label for="user">GitHub name</label>
-    <input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="39" placeholder="octocat">
+    <input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="octocat">
     <button>Draw the chart</button>
   </form>
   <p id="said" role="status"></p>
@@ -30,7 +30,7 @@
 <main>
   <figure><img id="map" src="docs/sample.svg" width="1660" height="934" alt="The repositories of the Deno project as an old sea chart, with towns, a ship, wrecks and sea monsters"></figure>
   <div id="tools" hidden>
-    <button type="button" id="paper" aria-pressed="false">Night</button>
+    <button type="button" id="paper">Night</button>
     <button type="button" id="png">Save as PNG</button>
     <button type="button" id="svg">Save as SVG</button>
     <button type="button" id="link">Copy link</button>
@@ -39,8 +39,8 @@
     <h2>Put it on your profile</h2>
     <p>A small workflow draws the chart again every night, in your own repository. No server, no token, no account elsewhere.</p>
     <ol>
-      <li><a id="workflow" href="#">Add the workflow to <span class="who"></span></a>. The file is filled in already, just commit it. <span class="small">(No such repository yet? <a id="create" href="#">Create it</a> first: public, with a README.)</span></li>
-      <li>Wait a minute until it has run. Then put these lines into the README:
+      <li><a id="workflow" href="#">Add the workflow</a>. The file is filled in already, just commit it. <span class="small" id="missing">That repository doesn't exist yet, so <a id="create" href="#">create it</a> first: public, with a README.</span></li>
+      <li>Wait a minute until it has run. Then put these lines into <code id="file">README.md</code>:
         <pre id="lines"></pre>
         <button type="button" id="copy">Copy the lines</button></li>
     </ol>

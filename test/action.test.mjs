@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const sha = (kind, text) => createHash("sha1").update(`${kind} ${Buffer.byteLength(text)}\0${text}`).digest("hex");
 const TOKEN = "secret-token-of-the-test";
 // A stand-in for GitHub with one repository in it, as far as the Action asks for it. `refuse` answers 403 to everything that writes.
-async function hub({ branches = {}, refuse = false, repos = [{ name: "boat", full_name: "ann/boat", size: 9, stargazers_count: 12, language: "Go", created_at: "2026-01-01T00:00:00Z", pushed_at: "2026-12-30T00:00:00Z" }] } = {}) {
+async function hub({ branches = {}, refuse = false, rule = "", repos = [{ name: "boat", full_name: "ann/boat", size: 9, stargazers_count: 12, language: "Go", created_at: "2026-01-01T00:00:00Z", pushed_at: "2026-12-30T00:00:00Z" }] } = {}) {
   const things = {}, writes = [];
   const server = createServer(async (request, response) => {
     let body = ""; for await (const part of request) body += part;
@@ -27,6 +27,7 @@ async function hub({ branches = {}, refuse = false, repos = [{ name: "boat", ful
     if (path === "/git/trees") { const id = sha("tree", body); things[id] = { tree: data.tree }; return send(201, { sha: id }); }
     if (path === "/git/commits") { const id = sha("commit", body + writes.length); things[id] = data; return send(201, { sha: id }); }
     if (method === "POST" && path === "/git/refs") { branches[data.ref.replace("refs/heads/", "")] = data.sha; return send(201, {}); }
+    if (method === "PATCH" && rule) return send(422, { message: rule });
     if (method === "PATCH") { assert.equal(data.force, true); branches[path.slice(16)] = data.sha; return send(200, {}); }
     send(500, {});
   }).listen(0, "127.0.0.1");
@@ -67,6 +68,16 @@ test("a night without news writes nothing, a new star replaces the commit", asyn
     assert.equal((await github.run()).code, 0);
     assert.notEqual(github.branches.map, before);
     assert.deepEqual(github.things[github.branches.map].parents, []);
+  } finally { github.close(); }
+});
+
+test("if GitHub refuses, its own words are passed on", async () => { // "422" alone helps nobody
+  const github = await hub({ rule: "Cannot force-push to this branch" });
+  try {
+    await github.run();
+    github.repos[0].stargazers_count = 13;
+    const { code, said } = await github.run();
+    assert.equal(code, 1); assert.match(said, /^::error::GitHub answered 422 .*Cannot force-push to this branch/m);
   } finally { github.close(); }
 });
 

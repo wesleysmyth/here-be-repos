@@ -28,10 +28,14 @@ async function drawFor(login) {
     sheet = found;
     await show();
     say("");
-    $("lines").textContent = readmeLines(name);
-    $("workflow").href = `https://github.com/${name}/${name}/new/HEAD?filename=.github/workflows/map.yml&value=${encodeURIComponent(workflow())}`;
-    $("create").href = `https://github.com/new?name=${name}&owner=${name}`;
-    for (const who of document.querySelectorAll(".who")) who.textContent = `${name}/${name}`;
+    // GitHub shows a person's profile from the repository of the same name, and an organisation's from the folder "profile" in ".github".
+    const club = list[0].owner.type === "Organization", place = club ? ".github" : name, home = `${name}/${place}`, there = list.find((r) => r.full_name.toLowerCase() === home.toLowerCase());
+    $("lines").textContent = readmeLines(name, home);
+    $("workflow").href = `https://github.com/${home}/new/${there?.default_branch || "main"}?filename=.github/workflows/map.yml&value=${encodeURIComponent(workflow())}`;
+    $("workflow").textContent = `Add the workflow to ${home}`;
+    $("create").href = `https://github.com/new?name=${place}&owner=${name}`;
+    $("missing").hidden = !!there;
+    $("file").textContent = club ? "profile/README.md" : "README.md";
     $("tools").hidden = $("profile").hidden = false;
     document.title = `The known waters of ${name}`;
   } catch (error) { say(error instanceof Trouble ? error.message : "That did not work. Is there a connection to GitHub?"); if (!(error instanceof Trouble)) console.error(error); }

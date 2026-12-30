@@ -10,8 +10,14 @@ const isle = (sheet, name) => sheet.isles.find((i) => i.name === name);
 test("only somebody's own public work is on the chart", () => {
   const sheet = chart([repo("mine"), repo("fork", { fork: true }), repo("secret", { private: true }), repo("Ann")]);
   assert.deepEqual(names(sheet), ["mine"]); // "Ann" is the repository of the profile page itself, where the chart will be shown
+  assert.deepEqual(names(chart([repo("mine"), repo(".github"), repo("site")], { home: "ann/Site" })), ["mine"]); // nor what only serves the account, nor where the Action itself pushes every night: the ship would never leave that place
   assert.equal(chart([repo("fork", { fork: true })]), null);
   assert.equal(chart([]), null);
+});
+
+test("the title doesn't claim to have counted more than it saw", () => { // GitHub was asked for the first thousand only
+  assert.equal(chart([repo("a", { stargazers_count: 7 })]).below, "1 island · 7 stars");
+  assert.equal(chart(Object.assign([repo("a", { stargazers_count: 7 })], { more: true })).below, "1+ islands · 7+ stars");
 });
 
 test("a project somebody left behind is a wreck, a finished one that people like is not", () => {
