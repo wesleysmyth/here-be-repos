@@ -68,7 +68,7 @@ The chart is drawn again every night, in your own repository. The two pictures l
 - There is room for 18 islands and 5 wrecks. If you have more, stars, size and recent work decide. The title counts all of them. With more than 1,000 repositories it counts the 1,000 you pushed to last, and says so with a plus.
 - Organisations work as well. GitHub shows their profile from the file `profile/README.md` in the repository `.github`, so the workflow goes there, and in the two addresses of the pictures the second `YOU` is `.github`. The page above fills that in, too.
 - GitHub switches scheduled workflows off when nothing has happened in a public repository for 60 days. If your chart stands still, switch it on again on the *Actions* tab.
-- The voyage takes 3 to 10 seconds. Then the ship rocks a little and the monsters breathe. For people whose system asks for less motion there is no fog and everything lies still, and where a picture can't move, the finished chart shows.
+- The voyage takes 3 to 10 seconds. In most browsers it begins when the page loads, so put the chart near the top. Whoever scrolls down later finds the finished chart. At the end the ship rocks a little and the monsters breathe. For people whose system asks for less motion there is no fog and everything lies still, and where a picture can't move, the finished chart shows.
 - `v1` moves along with new versions. If you would rather decide yourself, name a commit instead of it.
 - Inputs of the Action: `user` (without it, the owner of the repository), `branch` (without it, `map`) and `voyage`. With `voyage: false` there is no fog, and the finished chart is there at once.
 - On the command line: `node draw.mjs YOU > map.svg`, or `node draw.mjs YOU night > map-dark.svg`.
