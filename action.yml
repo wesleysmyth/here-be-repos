@@ -1,0 +1,17 @@
+name: Here be repos
+description: Draws your repositories as an old sea chart, for your profile page
+author: wesleysmyth
+branding: { icon: compass, color: red }
+inputs:
+  user:
+    description: Whose repositories. Without it, the owner of this repository
+    default: ${{ github.repository_owner }}
+  branch:
+    description: The branch for the two pictures. It holds nothing else and always has one commit
+    default: map
+  token:
+    description: Reads the list of repositories and writes that branch
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: action.js

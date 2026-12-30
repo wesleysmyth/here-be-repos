@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Here be repos: your GitHub repositories as an old sea chart</title>
+<meta name="description" content="Type a GitHub name and get its repositories as an old sea chart, for a profile README or just to look at. Stars build towns, abandoned projects are shipwrecks. No login.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'self'">
+<meta property="og:title" content="Here be repos">
+<meta property="og:description" content="Your GitHub repositories as an old sea chart. Stars build towns, abandoned projects are shipwrecks.">
+<meta property="og:image" content="https://wesleysmyth.github.io/here-be-repos/docs/social.png">
+<meta property="og:url" content="https://wesleysmyth.github.io/here-be-repos/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wesleysmyth.github.io/here-be-repos/">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header>
+  <h1>Here be repos</h1>
+  <p>Your GitHub repositories as an old sea chart. Stars build towns, and the projects you left behind are shipwrecks.</p>
+  <form id="ask" action="./" method="get">
+    <label for="user">GitHub name</label>
+    <input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="39" placeholder="octocat">
+    <button>Draw the chart</button>
+  </form>
+  <p id="said" role="status"></p>
+</header>
+<main>
+  <figure><img id="map" src="docs/sample.svg" width="1660" height="934" alt="The repositories of the Deno project as an old sea chart, with towns, a ship, wrecks and sea monsters"></figure>
+  <div id="tools" hidden>
+    <button type="button" id="paper" aria-pressed="false">Night</button>
+    <button type="button" id="png">Save as PNG</button>
+    <button type="button" id="svg">Save as SVG</button>
+    <button type="button" id="link">Copy link</button>
+  </div>
+  <section id="profile" hidden>
+    <h2>Put it on your profile</h2>
+    <p>A small workflow draws the chart again every night, in your own repository. No server, no token, no account elsewhere.</p>
+    <ol>
+      <li><a id="workflow" href="#">Add the workflow to <span class="who"></span></a>. The file is filled in already, just commit it. <span class="small">(No such repository yet? <a id="create" href="#">Create it</a> first: public, with a README.)</span></li>
+      <li>Wait a minute until it has run. Then put these lines into the README:
+        <pre id="lines"></pre>
+        <button type="button" id="copy">Copy the lines</button></li>
+    </ol>
+  </section>
+  <section>
+    <h2>How to read it</h2>
+    <dl>
+      <dt>Island</dt><dd>A repository. Its coast comes from its name, so it always looks the same. The larger the repository, the more land.</dd>
+      <dt>Landscape</dt><dd>The main language: woods for JavaScript and TypeScript, desert for Python, rock for C, volcanoes for Rust, pines for Java and C#, high mountains for Swift, cactus for Ruby and PHP, grass for Go, shell scripts and everything else.</dd>
+      <dt>Town</dt><dd>The stars: a tent up to 9, a hamlet up to 99, a town up to 999, a town with a wall up to 9,999, then a citadel.</dd>
+      <dt>Ship</dt><dd>Where you pushed last. The dotted line is its way there, over the last five repositories.</dd>
+      <dt>Wreck</dt><dd>Archived, or nobody has pushed for two years and it has fewer than ten stars.</dd>
+      <dt>Order</dt><dd>The oldest repository is at the top left. From there it goes back and forth, row by row, to the newest. Forks are left out. There is room for 18 islands and 5 wrecks, and stars, size and recent work decide who gets it.</dd>
+    </dl>
+  </section>
+</main>
+<footer>
+  <p><a href="https://github.com/wesleysmyth/here-be-repos">Here be repos is open source</a>. It asks GitHub for the public list of repositories, right from your browser, and nobody else for anything. The same pen draws <a href="https://wesleysmyth.github.io/portolan.koplugin/">the books you have read</a>.</p>
+</footer>
+</body>
+</html>
