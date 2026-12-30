@@ -14,24 +14,22 @@ const unit = (w, h, n = 0) => sqrt(w * h / (758 * 1024)) * min(1, sqrt(FULL_SHEE
 const letters = (n, u) => max(SMALLEST_LETTERS, floor((n <= 8 ? 20 : n <= 16 ? 18.5 : n <= 24 ? 17 : 14.5) * u + 0.5));
 const LARGEST_TOWN = [0, 17, 15, 14, 13, 13], LEAST_LAND = [0, 0, 0.55, 0.8, 1.05, 1.3]; // a town needs some ground to stand on, by its level
 
-// A name in one line or two. It breaks behind a hyphen, dot or underscore and between small and capital letters, and anywhere else only if it must.
+// A name in one line, or in two or three. It breaks behind a hyphen, dot or underscore and between small and capital letters, and anywhere else only if it must.
 export function linesOf(name, measure, room) {
   if (measure(name) <= room) return [name];
-  const marks = Array.from(name), wise = [], all = [];
-  for (let i = 1; i < marks.length; i++) {
-    const cut = [marks.slice(0, i).join(""), marks.slice(i).join("")];
-    all.push(cut);
-    if (/[-._]/.test(marks[i - 1]) && !/[-._]/.test(marks[i]) || /[a-z0-9]/.test(marks[i - 1]) && /[A-Z]/.test(marks[i])) wise.push(cut);
-  }
-  for (const [cuts, limit] of [[wise, room * 1.15], [all, room]]) {
+  const marks = Array.from(name), pieces = (...at) => [0, ...at].map((from, k) => marks.slice(from, at[k]).join("")), all = marks.slice(1).map((_, i) => i + 1);
+  const wise = all.filter((i) => /[-._]/.test(marks[i - 1]) && !/[-._]/.test(marks[i]) || /[a-z0-9]/.test(marks[i - 1]) && /[A-Z]/.test(marks[i]));
+  const twice = wise.flatMap((i) => wise.filter((k) => k > i).map((k) => pieces(i, k)));
+  for (const [cuts, limit] of [[wise.map((i) => pieces(i)), room * 1.15], [twice, room * 1.15], [all.map((i) => pieces(i)), room]]) {
     let best = null, width = Infinity;
-    for (const cut of cuts) { const wide = max(measure(cut[0]), measure(cut[1])); if (wide <= limit && wide < width) { best = cut; width = wide; } }
+    for (const cut of cuts) { const wide = max(...cut.map((piece) => measure(piece))); if (wide <= limit && wide < width) { best = cut; width = wide; } }
     if (best) return best;
   }
   const fitting = (text) => { let n = text.length; while (n > 1 && measure(text.slice(0, n) + "…") > room) n--; return text.slice(0, n) + "…"; };
   let first = all.length;
-  while (first > 1 && measure(all[first - 1][0]) > room) first--;
-  return [all[first - 1][0], fitting(all[first - 1][1])];
+  while (first > 1 && measure(pieces(first)[0]) > room) first--;
+  const [head, rest] = pieces(first);
+  return [head, fitting(rest)];
 }
 function frame(w, h, u) {
   const ink = new Ink(w, h), m = floor(min(w, h) * 0.055), a = floor(m * 0.3), b = floor(m * 0.52), c = floor(m * 0.68);

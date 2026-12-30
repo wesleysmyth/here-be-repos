@@ -25,6 +25,7 @@ test("a long name breaks where a person would break it", () => {
   assert.deepEqual(lines("llama.cpp-deepseek-v4", 13), ["llama.cpp-", "deepseek-v4"]);
   assert.deepEqual(lines("wesleysmyth.github.io", 14), ["wesleysmyth.", "github.io"]);
   assert.deepEqual(lines("TouchBarSimulator", 10), ["TouchBar", "Simulator"]);
+  assert.deepEqual(lines("suspense-experimental-github-demo", 16), ["suspense-", "experimental-", "github-demo"]); // three lines rather than half a word
   assert.deepEqual(lines("abcdefghijklmnop", 10), ["abcdefgh", "ijklmnop"]);
   const cut = lines("a".repeat(100), 10);
   assert.equal(cut.length, 2);

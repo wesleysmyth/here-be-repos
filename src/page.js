@@ -69,6 +69,7 @@ $("png").addEventListener("click", async () => {
 });
 $("link").addEventListener("click", () => copy($("link"), `https://wesleysmyth.github.io/here-be-repos/?user=${sheet.title}`));
 $("copy").addEventListener("click", () => copy($("copy"), $("lines").textContent));
-function fromAddress() { const login = new URLSearchParams(location.search).get("user"); if (login) { $("user").value = login; drawFor(login.trim()); } }
+// Whoever comes by a link sees somebody's chart and wants their own next, so the field stays empty for them.
+function fromAddress() { const login = new URLSearchParams(location.search).get("user"); if (login) drawFor(login.trim()); }
 addEventListener("popstate", fromAddress);
 fromAddress();
