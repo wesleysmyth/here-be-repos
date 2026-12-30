@@ -19,7 +19,7 @@ export function chartOf(login, list, { now = Date.now(), most = 18, sunken = 5, 
   const serving = [`${login}/${login}`, `${login}/.github`, home].map((name) => name.toLowerCase());
   const own = list.filter((r) => !r.fork && !r.private && !serving.includes(`${login}/${r.name}`.toLowerCase())).map((r) => {
     const pushed = Date.parse(r.pushed_at || r.created_at), stars = r.stargazers_count || 0, town = townOf(stars);
-    return { key: r.full_name || login + "/" + r.name, name: r.name, land: Math.max(1, r.size || 0) ** 0.35, kind: kindOf(r.language), town, stars, pushed, made: Date.parse(r.created_at),
+    return { key: r.full_name || login + "/" + r.name, name: r.name, land: Math.max(1, r.size || 0) ** 0.35, kind: kindOf(r.language), town, stars, pushed, made: Date.parse(r.created_at), year: new Date(r.created_at).getUTCFullYear(),
       issues: r.open_issues_count || 0, away: Math.max(0, now - pushed) / YEAR, archived: !!r.archived };
   });
   if (own.length === 0) return null;

@@ -9,6 +9,9 @@ inputs:
   branch:
     description: The branch for the two pictures. It holds nothing else and always has one commit
     default: map
+  voyage:
+    description: The chart uncovers itself while the ship sails past the islands. With false it is there at once
+    default: "true"
   token:
     description: Reads the list of repositories and writes that branch
     default: ${{ github.token }}

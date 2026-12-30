@@ -7,7 +7,7 @@ import { svgOf } from "./svg.js";
 import { readmeLines } from "./snippets.js";
 
 const { env } = process, input = (name) => (env["INPUT_" + name.toUpperCase()] || "").trim();
-const api = env.GITHUB_API_URL || "https://api.github.com", home = env.GITHUB_REPOSITORY, token = input("token"), branch = input("branch") || "map", user = input("user") || home.split("/")[0];
+const api = env.GITHUB_API_URL || "https://api.github.com", home = env.GITHUB_REPOSITORY, token = input("token"), branch = input("branch") || "map", user = input("user") || home.split("/")[0], voyage = input("voyage") !== "false";
 
 async function ask(method, path, body) { // null if there is no such thing
   const answer = await fetch(`${api}/repos/${home}${path}`, { method, signal: AbortSignal.timeout(30000), headers: { accept: "application/vnd.github+json", authorization: "Bearer " + token }, ...(body && { body: JSON.stringify(body) }) });
@@ -22,7 +22,7 @@ try {
   if (!/^[\w][\w./-]*$/.test(branch) || branch.includes("..")) throw new Trouble(`"${branch}" can't be the name of a branch.`);
   const sheet = chartOf(user, await reposOf(user, { token, api }), { home });
   if (!sheet) throw new Trouble(`${user} has no public repositories yet, apart from forks.`);
-  const files = { "map.svg": await svgOf(sheet, { paper: "parchment" }), "map-dark.svg": await svgOf(sheet, { paper: "night" }) };
+  const files = { "map.svg": await svgOf(sheet, { paper: "parchment", voyage }), "map-dark.svg": await svgOf(sheet, { paper: "night", voyage }) };
 
   // The branch is replaced as a whole, so it must be ours: not the main one, and with no other files in it.
   if (branch === (await ask("GET", "")).default_branch) throw new Trouble(`"${branch}" is the main branch of ${home}. The pictures need a branch of their own.`);

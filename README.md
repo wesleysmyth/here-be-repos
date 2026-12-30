@@ -53,6 +53,7 @@ The chart is drawn again every night, in your own repository. The two pictures l
 |---|---|
 | Island | A repository. Its coast comes from its name, so it looks the same every time. The larger the repository, the more land |
 | Tent, hamlet, town, town with a wall, citadel | 1, 10, 100, 1,000, 10,000 stars and more |
+| Fog | It lifts when the chart opens, while the ship sails past your islands in the order in which you founded them |
 | Ship | Where you pushed last. The dotted line is its way there, over your last five repositories |
 | Wreck | Archived, or no push for two years and fewer than ten stars |
 | Landscape | The main language, see below |
@@ -67,9 +68,9 @@ The chart is drawn again every night, in your own repository. The two pictures l
 - There is room for 18 islands and 5 wrecks. If you have more, stars, size and recent work decide. The title counts all of them. With more than 1,000 repositories it counts the 1,000 you pushed to last, and says so with a plus.
 - Organisations work as well. GitHub shows their profile from the file `profile/README.md` in the repository `.github`, so the workflow goes there, and in the two addresses of the pictures the second `YOU` is `.github`. The page above fills that in, too.
 - GitHub switches scheduled workflows off when nothing has happened in a public repository for 60 days. If your chart stands still, switch it on again on the *Actions* tab.
-- The ship rocks a little and the monsters breathe. They lie still for people whose system asks for less motion.
+- The voyage takes 3 to 10 seconds. Then the ship rocks a little and the monsters breathe. For people whose system asks for less motion there is no fog and everything lies still, and where a picture can't move, the finished chart shows.
 - `v1` moves along with new versions. If you would rather decide yourself, name a commit instead of it.
-- Inputs of the Action: `user` (without it, the owner of the repository) and `branch` (without it, `map`).
+- Inputs of the Action: `user` (without it, the owner of the repository), `branch` (without it, `map`) and `voyage`. With `voyage: false` there is no fog, and the finished chart is there at once.
 - On the command line: `node draw.mjs YOU > map.svg`, or `node draw.mjs YOU night > map-dark.svg`.
 
 ## How it works
@@ -79,6 +80,7 @@ Plain JavaScript without any packages or build step. The page, the Action and th
 - `isle.js` seeds dice with the name, makes a landscape of noise and lets the sea fill it up. Marching squares find the coast.
 - `layout.js` puts the islands in rows, then pushes them apart until nothing overlaps.
 - `chart.js` and `stamps.js` draw: ripples along the shores, mountains, towns, and the way of the ship, which sails around islands and names.
+- `voyage.js` lays the fog and works out when each part of it lifts: as soon as the news of the ship can have got there.
 - `svg.js` packs it all into one file: the drawing as a small PNG with 32 colours, the names as text with their font, and the things that move as paths.
 - `repos.js` decides what is an island, a wreck or a citadel. If you see it differently, start there.
 

@@ -48,11 +48,12 @@ function frame(w, h, u) {
     ink.bar(a, y1, b, y2); ink.bar(w - 1 - b, y1, w - 1 - a, y2);
   }
   box(a, 1.3 * u); box(b, 1.1 * u); box(c, 2.2 * u);
-  return [ink, m];
+  const sea = c + max(1, floor(2.2 * u + 0.5)); // inside of the innermost line
+  return [ink, m, [sea, sea, w - sea, h - sea]];
 }
 function planTitle(sheet, x, y, w, u, measure) {
   const small = max(SMALLEST_LETTERS, floor(14 * u + 0.5)), widest = measure(sheet.title, 1, "title"), large = floor(min(40 * u, w * 0.32 / widest) + 0.5);
-  const lines = [{ text: sheet.above, px: small, style: "name" }, { text: sheet.title, px: large, style: "title" }, { text: sheet.below, px: small, style: "name" }];
+  const lines = [{ text: sheet.above, px: small, style: "name" }, { text: sheet.title, px: large, style: "title" }, { text: sheet.below, px: small, style: "name", below: true }];
   let wide = 0;
   for (const l of lines) wide = max(wide, measure(l.text, l.px, l.style));
   const pad = 13 * u;
@@ -321,8 +322,9 @@ function pilot(map, u) {
   };
 }
 // The last calls of the ship: a dotted line over the sea from one landing place to the next.
-function drawRoute(ink, map, isles, route, u) {
-  const find = pilot(map, u), landing = ({ shape, x, y, scale }) => { const p = shape.at(0); return [x + p[0] * scale, y + p[1] * scale]; }, all = [];
+const landing = ({ shape, x, y, scale }) => { const p = shape.at(0); return [x + p[0] * scale, y + p[1] * scale]; };
+function drawRoute(ink, map, find, isles, route, u) {
+  const all = [];
   let before = [];
   const free = (x, y) => map.ownerAt(x, y) === 0 && !map.quietAt(x, y) && map.farAt(x, y) >= 3 * u && !before.some((p) => sq(p[0] - x) + sq(p[1] - y) < sq(10 * u)); // two ways side by side become one
   for (let i = 1; i < route.length; i++) {
@@ -340,6 +342,22 @@ function drawRoute(ink, map, isles, route, u) {
     }
   }
   return all;
+}
+// The way of the ship from the edge of the sheet past every living island, in the order of the list, to where it lies on the chart. calls: at which point of the way it is at which of them.
+function planVoyage(map, find, isles, ship, plate, u) {
+  const { step, gw, gh } = map;
+  const stops = isles.filter((isle) => isle.shape).map((isle) => {
+    if (isle.isle.current) return [ship.x, ship.y];
+    const [hx, hy] = isle.shape.heading, [lx, ly] = landing(isle); // off the landing place, and in a strait where it is widest
+    let best = { room: -1 };
+    for (let off = 3; off <= 27 && best.room < 9 * u; off += 3) { const x = lx - hx * off * u, y = ly - hy * off * u, room = map.ownerAt(x, y) === 0 ? map.farAt(x, y) : 0; if (room > best.room) best = { x, y, room }; }
+    return [best.x, best.y];
+  });
+  const [x, y] = stops[0], away = ship.size * 0.4, right = (gw - 2) * step - away, foot = (gh - 2) * step - away;
+  const doors = [[away, y, x, y < plate[3]], [right, y, right - x], [x, away, y, x < plate[2]], [x, foot, foot - y]].filter((door) => !door[3]).sort((a, b) => a[2] - b[2]); // not through the title
+  const way = [doors[0].slice(0, 2)], calls = [], last = stops[stops.length - 1];
+  for (const stop of last[0] === ship.x && last[1] === ship.y ? stops : [...stops, [ship.x, ship.y]]) { way.push(...find(way[way.length - 1], stop, 0).slice(1)); calls.push(way.length - 1); }
+  return { way, calls: calls.slice(0, stops.length) };
 }
 // Monsters swim where the most open water is. The first is always a serpent, and says what to beware of, if there is room for the words.
 function findCreatures(map, boxes, w, h, margin, look, warning, wide, roll) {
@@ -379,7 +397,7 @@ const SEA = { ship: [0, 0.62, 1.35], serpent: [0.3, 0.1, 1.5], whale: [0, 0.1, 1
 // the others, `kind` one of LANDS, `town` 0 to 5. The route is a list of islands out of the same list.
 // measure(text, px, style) gives the width of a text. Texts and movers are not in the points: they come back as lists, a mover as the name of a stamp and where it stands.
 export function draw(sheet, w, h, measure) {
-  const u = unit(w, h, sheet.isles.length), [ink, margin] = frame(w, h, u), { items, scale, places, plate, lines: texts, look } = planSheet(sheet, w, h, margin, u, measure);
+  const u = unit(w, h, sheet.isles.length), [ink, margin, sea] = frame(w, h, u), { items, scale, places, plate, lines: texts, look } = planSheet(sheet, w, h, margin, u, measure);
   const isles = [], boxes = [plate], names = [], movers = [];
   let compass = null;
   items.forEach((item, i) => {
@@ -414,7 +432,7 @@ export function draw(sheet, w, h, measure) {
   for (const c of creatures) { map.hush(c.box); boxes.push(c.box); movers.push({ name: c.name, x: c.x, y: c.y, size: c.size, u }); if (c.says) texts.push(c.says); }
   drawWinds(ink, map, compass, margin, u);
   drawRipples(ink, map, u, roll);
-  const dots = drawRoute(ink, map, isles, sheet.route || [], u);
+  const find = pilot(map, u), dots = drawRoute(ink, map, find, isles, sheet.route || [], u), ship = movers.find((m) => m.name === "ship");
   isles.forEach((isle, k) => {
     if (!isle.shape) return Stamps.wreck(ink, isle.x, isle.y, look.wreck, u);
     if (isle.isle.town) isle.place = placeTown(map, isle, k + 1, u);
@@ -424,5 +442,5 @@ export function draw(sheet, w, h, measure) {
   for (const m of movers) { const [dx, dy, wide] = SEA[m.name]; waves(ink, m.x + dx * m.size, m.y + dy * m.size, wide * m.size, u); }
   Stamps.compass(ink, compass.x, compass.y, compass.r, u);
   Stamps.plate(ink, plate[0], plate[1], plate[2], plate[3], u);
-  return { w, h, px: ink.px, red: ink.red, texts, movers, isles, dots, plate, margin, u };
+  return { w, h, px: ink.px, red: ink.red, texts, movers, isles, dots, plate, margin, sea, u, voyage: ship ? planVoyage(map, find, isles, ship, plate, u) : null };
 }

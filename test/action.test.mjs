@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,12 +33,13 @@ async function hub({ branches = {}, refuse = false, rule = "", repos = [{ name: 
   }).listen(0, "127.0.0.1");
   await new Promise((ready) => server.once("listening", ready));
   const run = async (inputs = {}) => {
-    const summary = join(mkdtempSync(join(tmpdir(), "repos-")), "summary.md"); writeFileSync(summary, "");
+    const folder = mkdtempSync(join(tmpdir(), "repos-")), summary = join(folder, "summary.md"); writeFileSync(summary, "");
     const child = spawn(process.execPath, [fileURLToPath(new URL("../src/action.js", import.meta.url))], { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, GITHUB_REPOSITORY: "ann/ann", GITHUB_STEP_SUMMARY: summary, INPUT_USER: "ann", INPUT_BRANCH: "map", INPUT_TOKEN: TOKEN, ...inputs } });
     let said = ""; child.stdout.on("data", (d) => { said += d; }); child.stderr.on("data", (d) => { said += d; });
     const code = await new Promise((done) => child.on("close", done));
-    assert.ok(!said.includes(TOKEN) && !readFileSync(summary, "utf8").includes(TOKEN));
-    return { code, said, summary: readFileSync(summary, "utf8") };
+    const written = readFileSync(summary, "utf8"); rmSync(folder, { recursive: true });
+    assert.ok(!said.includes(TOKEN) && !written.includes(TOKEN));
+    return { code, said, summary: written };
   };
   return { run, branches, things, writes, repos, close: () => server.close() };
 }
@@ -54,6 +55,16 @@ test("it draws both charts into a branch of their own, and says what to paste", 
     for (const file of files) assert.match(github.things[file.sha].content, /^<svg .*boat.*<\/svg>\n$/s);
     assert.match(first.summary, /<a href="https:\/\/wesleysmyth\.github\.io\/here-be-repos\/\?user=ann">/);
     assert.match(first.summary, /src="https:\/\/raw\.githubusercontent\.com\/ann\/ann\/map\/map\.svg"/);
+  } finally { github.close(); }
+});
+
+test("the voyage is on, and can be switched off", async () => {
+  const github = await hub(), latest = () => github.things[github.things[github.things[github.branches.map].tree].tree[0].sha].content;
+  try {
+    assert.equal((await github.run()).code, 0);
+    assert.match(latest(), /class="fog"/);
+    assert.equal((await github.run({ INPUT_VOYAGE: "false" })).code, 0);
+    assert.doesNotMatch(latest(), /class="fog"/);
   } finally { github.close(); }
 });
 

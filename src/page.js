@@ -5,15 +5,18 @@ import { svgOf } from "./svg.js";
 import { workflow, readmeLines } from "./snippets.js";
 
 const $ = (id) => document.getElementById(id), W = 1660, H = 934;
-let sheet = null, night = matchMedia("(prefers-color-scheme: dark)").matches, svg = "", shown = "", turn = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, picture = (voyage) => svgOf(sheet, { w: W, h: H, paper: night ? "night" : "parchment", voyage: voyage && !still }), addressOf = (svg) => URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+let sheet = null, night = matchMedia("(prefers-color-scheme: dark)").matches, shown = "", turn = 0;
 const say = (text) => { $("said").textContent = text; };
+// The clock of the chart runs from the moment it is loaded, seen or not. So it waits until the page has been drawn, which in a tab in the background is when somebody comes to look.
+const seen = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 
-async function show() {
-  const mine = ++turn, text = await svgOf(sheet, { w: W, h: H, paper: night ? "night" : "parchment" });
+async function show(voyage) {
+  const mine = ++turn, svg = await picture(voyage);
+  if (voyage && !still) await seen();
   if (mine !== turn) return; // somebody asked for another one meanwhile
-  svg = text;
   const old = shown;
-  shown = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  shown = addressOf(svg);
   $("map").src = shown;
   $("map").alt = `The repositories of ${sheet.title} as an old sea chart: ${sheet.isles.map((i) => i.name).join(", ")}`;
   $("paper").textContent = night ? "Day" : "Night";
@@ -26,7 +29,7 @@ async function drawFor(login) {
     const list = await reposOf(login), name = list[0]?.owner?.login || login, found = chartOf(name, list);
     if (!found) { say(`${name} has no public repositories yet, apart from forks. An empty sea is hard to draw.`); return; }
     sheet = found;
-    await show();
+    await show(true);
     say("");
     // GitHub shows a person's profile from the repository of the same name, and an organisation's from the folder "profile" in ".github".
     const club = list[0].owner.type === "Organization", place = club ? ".github" : name, home = `${name}/${place}`, there = list.find((r) => r.full_name.toLowerCase() === home.toLowerCase());
@@ -43,6 +46,7 @@ async function drawFor(login) {
 }
 function save(url, kind) {
   Object.assign(document.createElement("a"), { href: url, download: `${sheet.title}-map.${kind}` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 async function copy(button, text) {
   const before = button.textContent;
@@ -56,16 +60,17 @@ $("ask").addEventListener("submit", (event) => {
   history.pushState(null, "", "?user=" + encodeURIComponent(login));
   drawFor(login);
 });
-$("paper").addEventListener("click", () => { night = !night; show(); });
-$("svg").addEventListener("click", () => save(shown, "svg"));
+$("again").hidden = still;
+$("again").addEventListener("click", () => show(true));
+$("paper").addEventListener("click", () => { night = !night; show(false); });
+$("svg").addEventListener("click", async () => save(addressOf(await picture(true)), "svg"));
 $("png").addEventListener("click", async () => {
-  const picture = new Image(W, H), canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
-  picture.src = shown;
-  await picture.decode();
-  canvas.getContext("2d").drawImage(picture, 0, 0, W, H);
-  const url = URL.createObjectURL(await new Promise((done) => canvas.toBlob(done)));
-  save(url, "png");
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  const finished = new Image(W, H), canvas = Object.assign(document.createElement("canvas"), { width: W, height: H }), url = addressOf(await picture(false)); // or the fog would be on it
+  finished.src = url;
+  await finished.decode();
+  canvas.getContext("2d").drawImage(finished, 0, 0, W, H);
+  URL.revokeObjectURL(url);
+  save(URL.createObjectURL(await new Promise((done) => canvas.toBlob(done))), "png");
 });
 $("link").addEventListener("click", () => copy($("link"), `https://wesleysmyth.github.io/here-be-repos/?user=${sheet.title}`));
 $("copy").addEventListener("click", () => copy($("copy"), $("lines").textContent));

@@ -60,4 +60,19 @@ test("the dotted line stays on the water", () => {
   assert.ok(map.dots.length > 10);
   for (const [x, y] of map.dots) for (const { loops } of map.isles) assert.ok(!within(loops[0], x, y));
 });
+
+for (const n of [1, 2, 5, 16, 23, 40]) test(`the ship calls at every living island of ${n} in their order, keeps to the water and ends where it lies`, () => {
+  const map = draw(fleet(n, (i) => ({ wreck: i % 7 === 3 })), W, H, measure), ship = map.movers.find((m) => m.name === "ship"), { way, calls } = map.voyage;
+  assert.deepEqual(way.at(-1), [ship.x, ship.y]);
+  assert.ok(way[0][0] < map.margin || way[0][1] < map.margin || way[0][0] > W - map.margin || way[0][1] > H - map.margin, "it comes from outside: " + way[0]);
+  const living = map.isles.filter((i) => i.shape);
+  assert.equal(calls.length, living.length);
+  living.forEach((isle, k) => {
+    const [x, y] = way[calls[k]], [x1, y1, x2, y2] = isle.box, near = 40 * map.u;
+    assert.ok(x > x1 - near && x < x2 + near && y > y1 - near && y < y2 + near, `${isle.isle.name} is not where the ship calls`);
+    assert.ok(k === 0 || calls[k] > calls[k - 1]);
+  });
+  for (const [x, y] of way) for (const { loops, isle } of map.isles) assert.ok(!loops || !within(loops[0], x, y), "aground on " + isle.name);
+});
+test("without a ship there is no voyage", () => { assert.equal(draw(fleet(8, () => ({ current: false })), W, H, measure).voyage, null); });
 function within(loop, x, y) { let odd = false, p = loop.at(-1); for (const q of loop) { if ((p[1] <= y) !== (q[1] <= y) && x < p[0] + (y - p[1]) / (q[1] - p[1]) * (q[0] - p[0])) odd = !odd; p = q; } return odd; }
