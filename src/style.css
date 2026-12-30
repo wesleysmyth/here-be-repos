@@ -1,5 +1,5 @@
-@font-face { font-family: Chart; font-style: italic; font-weight: 400; src: url(fonts/Italic.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: Chart; font-style: italic; font-weight: 700; src: url(fonts/BoldItalic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Chart; font-style: italic; font-weight: 400; src: url(../fonts/Italic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Chart; font-style: italic; font-weight: 700; src: url(../fonts/BoldItalic.woff2) format("woff2"); font-display: swap; }
 :root { --sea: #e6ebe9; --card: #f6f8f6; --ink: #17201f; --soft: #51605e; --line: #b9c4c1; --edge: #6f7f7c; --red: #9d2c1f; --on-red: #fff; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --sea: #0d161d; --card: #16222b; --ink: #e8e4d6; --soft: #a5b0ae; --line: #33434c; --edge: #7b8b91; --red: #e3896b; --on-red: #1c0d07; } }
 * { box-sizing: border-box; }

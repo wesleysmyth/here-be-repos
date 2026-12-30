@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reposOf, Trouble } from "../github.js";
+import { reposOf, Trouble } from "../src/github.js";
 
 const answer = (status, body, headers = {}) => ({ status, ok: status < 300, headers: new Headers(headers), json: async () => body });
 const asked = (...answers) => { const calls = []; return { calls, get: async (url, options) => { calls.push({ url, ...options }); return answers[Math.min(calls.length, answers.length) - 1]; } }; };

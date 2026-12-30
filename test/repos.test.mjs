@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chartOf, kindOf, townOf } from "../repos.js";
+import { chartOf, kindOf, townOf } from "../src/repos.js";
 
 const now = Date.parse("2027-01-01T00:00:00Z"), days = (n) => new Date(now - n * 864e5).toISOString();
 const repo = (name, more = {}) => ({ name, full_name: "ann/" + name, size: 100, stargazers_count: 0, language: "Go", created_at: days(900), pushed_at: days(10), open_issues_count: 0, ...more });

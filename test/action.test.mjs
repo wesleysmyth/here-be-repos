@@ -34,7 +34,7 @@ async function hub({ branches = {}, refuse = false, rule = "", repos = [{ name: 
   await new Promise((ready) => server.once("listening", ready));
   const run = async (inputs = {}) => {
     const summary = join(mkdtempSync(join(tmpdir(), "repos-")), "summary.md"); writeFileSync(summary, "");
-    const child = spawn(process.execPath, [fileURLToPath(new URL("../action.js", import.meta.url))], { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, GITHUB_REPOSITORY: "ann/ann", GITHUB_STEP_SUMMARY: summary, INPUT_USER: "ann", INPUT_BRANCH: "map", INPUT_TOKEN: TOKEN, ...inputs } });
+    const child = spawn(process.execPath, [fileURLToPath(new URL("../src/action.js", import.meta.url))], { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, GITHUB_REPOSITORY: "ann/ann", GITHUB_STEP_SUMMARY: summary, INPUT_USER: "ann", INPUT_BRANCH: "map", INPUT_TOKEN: TOKEN, ...inputs } });
     let said = ""; child.stdout.on("data", (d) => { said += d; }); child.stderr.on("data", (d) => { said += d; });
     const code = await new Promise((done) => child.on("close", done));
     assert.ok(!said.includes(TOKEN) && !readFileSync(summary, "utf8").includes(TOKEN));

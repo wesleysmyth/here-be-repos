@@ -14,4 +14,4 @@ inputs:
     default: ${{ github.token }}
 runs:
   using: node24
-  main: action.js
+  main: src/action.js

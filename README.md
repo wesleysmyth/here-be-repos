@@ -74,7 +74,7 @@ The chart is drawn again every night, in your own repository. The two pictures l
 
 ## How it works
 
-Plain JavaScript without any packages or build step. The page, the Action and the command line run the same files.
+Plain JavaScript without any packages or build step. The page, the Action and the command line run the same files, which are in [`src`](src).
 
 - `isle.js` seeds dice with the name, makes a landscape of noise and lets the sea fill it up. Marching squares find the coast.
 - `layout.js` puts the islands in rows, then pushes them apart until nothing overlaps.

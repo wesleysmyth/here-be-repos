@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hash, isleOf } from "../isle.js";
-import { draw, linesOf } from "../chart.js";
-import { LANDS } from "../stamps.js";
-import { WIDTHS } from "../font.js";
+import { hash, isleOf } from "../src/isle.js";
+import { draw, linesOf } from "../src/chart.js";
+import { LANDS } from "../src/stamps.js";
+import { WIDTHS } from "../src/font.js";
 
 const measure = (text, px, style) => [...text].reduce((sum, c) => sum + (WIDTHS[style][c] ?? 0.62), 0) * px;
 const kinds = Object.keys(LANDS), W = 1660, H = 914;

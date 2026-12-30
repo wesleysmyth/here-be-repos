@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inflateSync, crc32 } from "node:zlib";
-import { svgOf } from "../svg.js";
+import { svgOf } from "../src/svg.js";
 
 const isles = ["one", "two"].map((name, i) => ({ key: "ann/" + name, name, land: 3, kind: "fire", town: 3 * i, wreck: false, current: i === 1 }));
 const sheet = { seed: "ann", above: "The known waters of", title: "ann", below: "2 islands", warning: "here be dragons", isles, route: isles };
