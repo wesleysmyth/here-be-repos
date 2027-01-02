@@ -45,7 +45,7 @@ jobs:
 </a>
 ```
 
-The chart is drawn again every night, in your own repository. The two pictures lie in a branch of their own that always has a single commit, so your repository doesn't grow. The Action refuses to write to your main branch, or to a branch with anything else in it.
+The Action is on the [GitHub Marketplace](https://github.com/marketplace/actions/here-be-repos). It draws the chart again every night, in your own repository. The two pictures lie in a branch of their own that always has a single commit, so your repository doesn't grow. The Action refuses to write to your main branch, or to a branch with anything else in it.
 
 ## How to read it
 
